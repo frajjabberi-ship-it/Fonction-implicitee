@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fonction Implicite F(x,y) = 0 — Prof Jabberi Fredj</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts : Inter (UI) + Caveat & Patrick Hand (écriture manuscrite) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+    <!-- KaTeX CDN (Auto-render) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        .tab-panel {
+            display: none;
+            animation: fadeSlide 0.25s ease-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Explicit Canvas Sizing */
+        canvas {
+            display: block;
+            width: 100%;
+        }
+        .canvas-2d { height: 320px; }
+        .canvas-3d-ex { height: 340px; }
+        .canvas-3d-main { height: 460px; }
+
+        /* Handwritten notebook paper style (.paper-sheet) */
+        .paper-sheet {
+            background-color: #fffef9;
+            background-image:
+                linear-gradient(90deg, transparent 48px, #f87171 48px, #f87171 50px, transparent 50px),
+                repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, #dbeafe 28px);
+            font-family: 'Patrick Hand', 'Caveat', cursive;
+            color: #1e3a8a;
+            line-height: 28px;
+            padding: 1.25rem 1.25rem 1.5rem 62px;
+            border-radius: 1rem;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            position: relative;
+            font-size: 1.12rem;
+        }
+        .paper-sheet .sheet-title {
+            font-family: 'Caveat', 'Patrick Hand', cursive;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1d4ed8;
+            line-height: 1.3;
+        }
+        .paper-sheet .katex {
+            font-family: KaTeX_Main, 'Times New Roman', serif !important;
+            font-size: 0.96em !important;
+            color: #1e3a8a;
+        }
+        .paper-sheet .katex-display {
+            margin: 0.35rem 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .ink-red { color: #b91c1c; font-weight: 700; }
+        .ink-red .katex { color: #b91c1c !important; }
+        .ink-green { color: #15803d; font-weight: 700; }
+        .ink-green .katex { color: #15803d !important; }
+        .ink-box-red {
+            border: 2px solid #b91c1c;
+            border-radius: 0.45rem;
+            padding: 0.05rem 0.45rem;
+            display: inline-block;
+            color: #b91c1c;
+            background: rgba(254, 242, 242, 0.75);
+        }
+        .ink-box-green {
+            border: 2px solid #15803d;
+            border-radius: 0.45rem;
+            padding: 0.05rem 0.45rem;
+            display: inline-block;
+            color: #15803d;
+            background: rgba(240, 253, 244, 0.75);
+        }
+        .margin-tag {
+            position: absolute;
+            left: 4px;
+            top: 20px;
+            width: 40px;
+            text-align: center;
+            font-family: 'Caveat', cursive;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #b91c1c;
+            line-height: 1.1;
+        }
+        .ex-legend-chip {
+            cursor: pointer;
+            user-select: none;
+            transition: opacity 0.15s ease;
+        }
+        .ex-legend-chip.off {
+            opacity: 0.38;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-2.5 gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+                        F
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 leading-tight">
+                            Fonction Implicite $F(x,y) = 0$
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-slate-500">
+                            <span class="font-semibold text-indigo-700">Prof Jabberi Fredj</span> &bull; Cours Interactif &bull; 2D &amp; 3D
+                        </p>
+                    </div>
+                </div>
+
+                <nav id="mainNav" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button data-tab="existence" class="nav-btn whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-indigo-600 text-white shadow-sm">
+                        1. Méthode &amp; Existence
+                    </button>
+                    <button data-tab="derivee" class="nav-btn whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                        2. Dérivée &amp; Tangente
+                    </button>
+                    <button data-tab="dl" class="nav-btn whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                        3. Développement Limité
+                    </button>
+                    <button data-tab="exemples" class="nav-btn whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                        4. Exemples Animés
+                    </button>
+                    <button data-tab="exercices" class="nav-btn whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                        5. Exercices Notés (/20)
+                    </button>
+                    <button data-tab="vue3d" class="nav-btn whitespace-nowrap px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                        6. Vue 3D Animée
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6">
+
+        <!-- ============================================================== -->
+        <!-- ONGLET 1 : MÉTHODE & EXISTENCE                                 -->
+        <!-- ============================================================== -->
+        <section id="panel-existence" class="tab-panel active space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-3">
+                    Théorème des Fonctions Implicites (TFI)
+                </span>
+                <h2 class="text-2xl font-extrabold text-slate-900 mb-3">Existence locale de la fonction implicite</h2>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+                    Soit $\Omega$ un ouvert de $\mathbb{R}^2$, $F : \Omega \to \mathbb{R}$ de classe $\mathcal{C}^k$ ($k \ge 1$), et $(x_0, y_0) \in \Omega$.
+                    Si $F(x_0, y_0) = 0$ et $\dfrac{\partial F}{\partial y}(x_0, y_0) \neq 0$, alors il existe un rectangle ouvert $I \times J$ contenant $(x_0, y_0)$ et une <strong>unique</strong> fonction $\varphi : I \to J$ de classe $\mathcal{C}^k$ tels que :
+                </p>
+                <div class="bg-indigo-50/70 rounded-xl p-4 border border-indigo-200 text-center">
+                    $$\forall (x, y) \in I \times J, \qquad F(x, y) = 0 \iff y = \varphi(x)$$
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="bg-white rounded-2xl p-6 border-l-4 border-indigo-600 border border-slate-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-indigo-900 mb-4">Point Méthode en 3 étapes</h3>
+                        <ol class="space-y-4 text-sm sm:text-base text-slate-700">
+                            <li class="flex gap-3">
+                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                                <div><strong>Régularité :</strong> Montrer que $F$ est de classe $\mathcal{C}^1$ (souvent polynomiale ou composée de fonctions $\mathcal{C}^\infty$).</div>
+                            </li>
+                            <li class="flex gap-3">
+                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                                <div><strong>Appartenance :</strong> Vérifier que $F(x_0, y_0) = 0$.</div>
+                            </li>
+                            <li class="flex gap-3">
+                                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                                <div><strong>Non-nullité :</strong> Calculer $F_y(x_0, y_0) = \dfrac{\partial F}{\partial y}(x_0, y_0)$ et montrer que $F_y(x_0, y_0) \neq 0$.</div>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Animation : Rectangle local $I \times J$</h3>
+                            <p class="text-xs text-slate-500">Unicité locale de $y = \varphi(x)$ autour de $(x_0, y_0)$.</p>
+                        </div>
+                        <button id="replayExiBtn" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition">
+                            Rejouer
+                        </button>
+                    </div>
+                    <div class="rounded-xl overflow-hidden bg-slate-50 border border-slate-200">
+                        <canvas id="existenceCanvas" class="canvas-2d"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- ONGLET 2 : DÉRIVÉE & TANGENTE                                  -->
+        <!-- ============================================================== -->
+        <section id="panel-derivee" class="tab-panel space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                        <h2 class="text-xl font-bold text-slate-900 mb-3">Dérivée première $\varphi'(x_0)$ &amp; Tangente</h2>
+                        <p class="text-sm text-slate-600 mb-3">En dérivant $F(x, \varphi(x)) = 0$ par rapport à $x$, lorsque $F_y(x_0, y_0) \neq 0$ :</p>
+                        <div class="bg-indigo-50 rounded-xl p-4 border border-indigo-200 text-center">
+                            $$\varphi'(x_0) = -\frac{F_x(x_0, y_0)}{F_y(x_0, y_0)}$$
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <h3 class="text-sm font-bold text-slate-900 mb-2">Équation de la tangente au point $(x_0, y_0)$</h3>
+                            <div class="bg-slate-50 rounded-lg p-3 border border-slate-200 text-center">
+                                $$y = y_0 + \varphi'(x_0)(x - x_0)$$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 rounded-2xl p-5 border border-amber-200 shadow-sm">
+                        <h3 class="text-base font-bold text-amber-900 mb-2">Cas singulier : $F_y(x_0, y_0) = 0$</h3>
+                        <p class="text-sm text-amber-900/90 leading-relaxed">
+                            Si $F_y(x_0, y_0) = 0$ et $F_x(x_0, y_0) \neq 0$, la tangente est <strong>verticale</strong> ($x = x_0$). On inverse les rôles : $x = \psi(y)$ avec $\psi'(y_0) = -\dfrac{F_y}{F_x} = 0$.
+                        </p>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Dérivée seconde $\varphi''(x_0)$</h3>
+                        <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200 text-center">
+                            $$\varphi''(x_0) = -\frac{F_{xx} + 2 F_{xy}\,\varphi'(x_0) + F_{yy}\,\big(\varphi'(x_0)\big)^2}{F_y}$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm lg:sticky lg:top-24">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Animation : Gradient $\nabla F$ &amp; Tangente</h3>
+                            <p class="text-xs text-slate-500">Le gradient est toujours orthogonal à la tangente.</p>
+                        </div>
+                        <button id="toggleTanBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                            Pause
+                        </button>
+                    </div>
+                    <div class="rounded-xl overflow-hidden bg-slate-50 border border-slate-200 mb-3">
+                        <canvas id="tangentCanvas" class="canvas-2d"></canvas>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                        <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">Point : <strong id="trPt">(0, 0)</strong></div>
+                        <div class="bg-amber-50 p-2 rounded-lg border border-amber-200 text-amber-900">Pente φ' : <strong id="trSlope">0.00</strong></div>
+                        <div class="bg-blue-50 p-2 rounded-lg border border-blue-200 text-blue-900">Fₓ : <strong id="trFx">0.00</strong></div>
+                        <div class="bg-emerald-50 p-2 rounded-lg border border-emerald-200 text-emerald-900">Fᵧ : <strong id="trFy">0.00</strong></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- ONGLET 3 : DÉVELOPPEMENT LIMITÉ (DL)                           -->
+        <!-- ============================================================== -->
+        <section id="panel-dl" class="tab-panel space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Développement Limité (DL) de $\varphi$ au voisinage de $x_0$</h2>
+                <p class="text-slate-600 text-sm sm:text-base">
+                    Si $F$ est de classe $\mathcal{C}^2$, alors $\varphi$ est $\mathcal{C}^2$ et admet un développement limité d'ordre 1 et d'ordre 2 par la formule de Taylor-Young.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 border-t-4 border-amber-500 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold uppercase text-amber-600">Ordre 1 (DL₁)</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1 mb-3">Approximation affine (Tangente)</h3>
+                    <div class="bg-amber-50 rounded-xl p-4 border border-amber-200 text-center">
+                        $$\varphi(x) = y_0 + \varphi'(x_0)(x - x_0) + o(x - x_0)$$
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border-t-4 border-emerald-500 border border-slate-200 shadow-sm">
+                    <span class="text-xs font-bold uppercase text-emerald-600">Ordre 2 (DL₂)</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1 mb-3">Parabole osculatrice</h3>
+                    <div class="bg-emerald-50 rounded-xl p-4 border border-emerald-200 text-center">
+                        $$\varphi(x) = y_0 + \varphi'(x_0)(x - x_0) + \frac{\varphi''(x_0)}{2}(x - x_0)^2 + o\big((x - x_0)^2\big)$$
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50 rounded-2xl p-6 border border-indigo-200 shadow-sm">
+                <h3 class="text-lg font-bold text-indigo-900 mb-2">Position relative par rapport à la tangente</h3>
+                <p class="text-sm text-indigo-900/90 leading-relaxed">
+                    $$\varphi(x) - T(x) = \frac{\varphi''(x_0)}{2}(x - x_0)^2 + o\big((x - x_0)^2\big)$$
+                    &bull; Si $\varphi''(x_0) > 0$ : la courbe est <strong>au-dessus</strong> de sa tangente.<br>
+                    &bull; Si $\varphi''(x_0) < 0$ : la courbe est <strong>en dessous</strong> de sa tangente.
+                </p>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- ONGLET 4 : EXEMPLES ANIMÉS (4 CAS)                             -->
+        <!-- ============================================================== -->
+        <section id="panel-exemples" class="tab-panel space-y-6">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Choisir un exemple résolu :</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="caseButtons">
+                    <button data-case="0" class="case-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition">
+                        <div class="text-xs font-bold text-indigo-700">1. Cercle</div>
+                        <div class="text-sm font-bold text-slate-900">$x^2+y^2-1=0$ en $(0,1)$</div>
+                    </button>
+                    <button data-case="1" class="case-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition">
+                        <div class="text-xs font-bold text-blue-600">2. Non-explicite</div>
+                        <div class="text-sm font-bold text-slate-900">$y^3+xy-2=0$ en $(1,1)$</div>
+                    </button>
+                    <button data-case="2" class="case-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition">
+                        <div class="text-xs font-bold text-emerald-600">3. Folium de Descartes</div>
+                        <div class="text-sm font-bold text-slate-900">$x^3+y^3-3xy=0$ en $(\frac{3}{2},\frac{3}{2})$</div>
+                    </button>
+                    <button data-case="3" class="case-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-300 transition">
+                        <div class="text-xs font-bold text-rose-600">4. Point singulier</div>
+                        <div class="text-sm font-bold text-slate-900">$x^2-y^2-1=0$ en $(1,0)$</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-6 paper-sheet space-y-2" id="caseDetails"></div>
+
+                <div class="lg:col-span-6 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm lg:sticky lg:top-24 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 id="exCanvasTitle" class="text-sm font-bold text-slate-900">Graphique 2D animé</h3>
+                            <p class="text-xs text-slate-500">Comparaison courbe implicite, tangente (DL₁) et parabole (DL₂).</p>
+                        </div>
+                        <button id="exPlayPause" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                            Pause
+                        </button>
+                    </div>
+                    <div class="rounded-xl overflow-hidden bg-slate-50 border border-slate-200">
+                        <canvas id="exampleCanvas" class="canvas-2d"></canvas>
+                    </div>
+                    <div class="text-xs font-mono bg-slate-900 text-slate-100 rounded-xl p-3 flex flex-wrap justify-between gap-2">
+                        <span>x = <strong id="rdX">0.00</strong></span>
+                        <span class="text-amber-300">|φ - DL₁| = <strong id="rdErr1">0.0000</strong></span>
+                        <span class="text-emerald-300">|φ - DL₂| = <strong id="rdErr2">0.0000</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- ONGLET 5 : EXERCICES NOTÉS (/20) + 3D ZOOMABLE                 -->
+        <!-- ============================================================== -->
+        <section id="panel-exercices" class="tab-panel space-y-6">
+            <div class="bg-gradient-to-r from-indigo-900 via-blue-900 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-indigo-200 text-xs font-bold uppercase tracking-wider mb-1">Évaluation Interactive</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold">5 Exercices Notés &amp; Corrigés (/20)</h2>
+                    <p class="text-xs sm:text-sm text-indigo-200 mt-0.5">4 pts par exercice &bull; Correction manuscrite au stylo &bull; Graphe 3D animé &amp; zoomable pour chaque exercice</p>
+                </div>
+                <div class="flex items-center gap-4 bg-white/10 border border-white/20 rounded-2xl px-5 py-3 shrink-0">
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-indigo-200 font-semibold">Note Globale</div>
+                        <div class="text-3xl font-extrabold leading-none"><span id="globalScore">0</span><span class="text-lg text-indigo-300"> / 20</span></div>
+                    </div>
+                    <div id="globalMention" class="px-3 py-1 rounded-xl bg-white/20 text-xs font-bold">Non évalué</div>
+                </div>
+            </div>
+
+            <div id="exercisesContainer" class="space-y-8"></div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- ONGLET 6 : VUE 3D ANIMÉE                                       -->
+        <!-- ============================================================== -->
+        <section id="panel-vue3d" class="tab-panel space-y-6">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Choisir la surface 3D $z = F(x, y)$ :</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="case3dButtons">
+                    <button data-c3="0" class="c3-btn text-left p-3 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition">
+                        <div class="text-xs font-bold text-indigo-700">1. Cercle</div>
+                        <div class="text-sm font-bold text-slate-900">$x^2+y^2-1$ en $(0,1)$</div>
+                    </button>
+                    <button data-c3="1" class="c3-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition">
+                        <div class="text-xs font-bold text-blue-600">2. Non-explicite</div>
+                        <div class="text-sm font-bold text-slate-900">$y^3+xy-2$ en $(1,1)$</div>
+                    </button>
+                    <button data-c3="2" class="c3-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition">
+                        <div class="text-xs font-bold text-emerald-600">3. Folium</div>
+                        <div class="text-sm font-bold text-slate-900">$x^3+y^3-3xy$ en $(\frac{3}{2},\frac{3}{2})$</div>
+                    </button>
+                    <button data-c3="3" class="c3-btn text-left p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-rose-300 transition">
+                        <div class="text-xs font-bold text-rose-600">4. Point singulier</div>
+                        <div class="text-sm font-bold text-slate-900">$x^2-y^2-1$ en $(1,0)$</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-8 bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-lg space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 id="main3dTitle" class="text-sm sm:text-base font-bold text-white">Surface 3D : Cercle en M₀(0, 1)</h2>
+                            <p class="text-xs text-slate-400">Glisser pour tourner &bull; Molette ou pincement pour zoomer</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button id="main3dZoomOut" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-base flex items-center justify-center">−</button>
+                            <span id="main3dZoomBadge" class="text-xs font-mono text-cyan-300 w-12 text-center">100%</span>
+                            <button id="main3dZoomIn" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold text-base flex items-center justify-center">+</button>
+                            <button id="main3dReset" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-base flex items-center justify-center">↺</button>
+                            <button id="main3dAutoRot" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold ml-1">Pause</button>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-grab active:cursor-grabbing touch-none">
+                        <canvas id="main3dCanvas" class="canvas-3d-main"></canvas>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-300">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-gradient-to-r from-blue-500 to-rose-500"></span> Surface $z=F(x,y)$</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-400/30 border border-sky-400"></span> Plan $z=0$</span>
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded-full bg-amber-400"></span> Courbe $F=0$</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-300/35 border border-amber-300"></span> Plan tangent</span>
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded-full bg-rose-500"></span> Gradient $\nabla F$</span>
+                        <span class="flex items-center gap-1.5"><span class="w-4 h-1 rounded-full bg-emerald-400"></span> Tangente 3D</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 space-y-5">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">Couches géométriques 3D</h3>
+                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="chk3dSurface" checked class="accent-indigo-600 w-4 h-4"> Surface $z = F(x, y)$</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="chk3dPlane0" checked class="accent-sky-500 w-4 h-4"> Plan horizontal $z = 0$</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="chk3dCurve" checked class="accent-amber-500 w-4 h-4"> Courbe implicite $F(x, y) = 0$</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="chk3dTanPlane" checked class="accent-amber-400 w-4 h-4"> Plan tangent en $M_0$</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="chk3dGrad" checked class="accent-rose-600 w-4 h-4"> Vecteur gradient $\nabla F(x_0, y_0)$</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="chk3dTanLine" checked class="accent-emerald-600 w-4 h-4"> Droite tangente 3D</label>
+                    </div>
+                    <div id="main3dInfo" class="bg-indigo-50 rounded-2xl p-5 border border-indigo-200 text-xs sm:text-sm font-mono text-indigo-950"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white py-5 mt-8 text-center text-xs text-slate-500">
+        Cours interactif : <strong>Fonction Implicite F(x, y) = 0</strong> &bull; <strong class="text-indigo-700">Prof Jabberi Fredj</strong>
+    </footer>
+
+    <!-- ================================================================== -->
+    <!-- SCRIPT PRINCIPAL                                                   -->
+    <!-- ================================================================== -->
+    <script>
+        function renderMath(el) {
+            const target = el || document.body;
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(target, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function sizeCanvas(canvas, fixedH) {
+            if (!canvas) return { w: 600, h: fixedH };
+            const parentW = canvas.parentElement ? canvas.parentElement.clientWidth : 0;
+            const w = parentW > 40 ? parentW : 600;
+            const h = fixedH;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+                canvas.width = Math.round(w * dpr);
+                canvas.height = Math.round(h * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w, h };
+        }
+
+        function drawGrid2D(ctx, w, h, cx, cy, scale) {
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            const startX = Math.floor(-cx / scale) - 1;
+            const endX = Math.ceil((w - cx) / scale) + 1;
+            for (let gx = startX; gx <= endX; gx++) {
+                const px = cx + gx * scale;
+                ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+            }
+            const startY = Math.floor(-(h - cy) / scale) - 1;
+            const endY = Math.ceil(cy / scale) + 1;
+            for (let gy = startY; gy <= endY; gy++) {
+                const py = cy - gy * scale;
+                ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+            }
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+        }
+
+        let activeTab = 'existence';
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const panels = document.querySelectorAll('.tab-panel');
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            navBtns.forEach(btn => {
+                const active = btn.dataset.tab === tabId;
+                btn.classList.toggle('bg-indigo-600', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('shadow-sm', active);
+                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('hover:bg-slate-100', !active);
+            });
+            panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabId));
+            renderMath(document.getElementById('panel-' + tabId));
+            setTimeout(redrawActiveTab, 25);
+        }
+        navBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+        let exiProgress = 0;
+        document.getElementById('replayExiBtn').addEventListener('click', () => { exiProgress = 0; });
+
+        function drawExistence() {
+            const c = document.getElementById('existenceCanvas');
+            const { ctx, w, h } = sizeCanvas(c, 320);
+            ctx.clearRect(0, 0, w, h);
+            const cx = w / 2, cy = h / 2 + 25, scale = 95;
+            drawGrid2D(ctx, w, h, cx, cy, scale);
+            const toS = (x, y) => ({ sx: cx + x * scale, sy: cy - y * scale });
+
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(cx, cy, scale, 0, Math.PI * 2); ctx.stroke();
+
+            const dx = 0.65, dy = 0.42;
+            const p1 = toS(-dx, 1 + dy), p2 = toS(dx, 1 - dy);
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+            ctx.fillRect(p1.sx, p1.sy, p2.sx - p1.sx, p2.sy - p1.sy);
+            ctx.strokeRect(p1.sx, p1.sy, p2.sx - p1.sx, p2.sy - p1.sy);
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#047857'; ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.fillText('I × J', p2.sx - 34, p1.sy + 18);
+
+            ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 3.5; ctx.beginPath();
+            const maxX = -dx + (2 * dx) * Math.min(1, exiProgress);
+            let first = true;
+            for (let x = -dx; x <= maxX; x += 0.02) {
+                const s = toS(x, Math.sqrt(Math.max(0, 1 - x * x)));
+                if (first) { ctx.moveTo(s.sx, s.sy); first = false; } else ctx.lineTo(s.sx, s.sy);
+            }
+            ctx.stroke();
+
+            const pt0 = toS(0, 1);
+            ctx.fillStyle = '#4f46e5'; ctx.beginPath(); ctx.arc(pt0.sx, pt0.sy, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#1e1b4b'; ctx.fillText('(x₀, y₀)', pt0.sx + 10, pt0.sy - 8);
+        }
+
+        let tanAngle = 0.65, tanPlaying = true;
+        document.getElementById('toggleTanBtn').addEventListener('click', (e) => {
+            tanPlaying = !tanPlaying;
+            e.target.textContent = tanPlaying ? 'Pause' : 'Lecture';
+        });
+
+        function drawTangent() {
+            const c = document.getElementById('tangentCanvas');
+            const { ctx, w, h } = sizeCanvas(c, 320);
+            ctx.clearRect(0, 0, w, h);
+            const cx = w / 2, cy = h / 2, scale = 80;
+            drawGrid2D(ctx, w, h, cx, cy, scale);
+            const toS = (x, y) => ({ sx: cx + x * scale, sy: cy - y * scale });
+
+            ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 2.5; ctx.beginPath();
+            for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.05) {
+                const s = toS(1.5 * Math.cos(a), Math.sin(a));
+                if (a === 0) ctx.moveTo(s.sx, s.sy); else ctx.lineTo(s.sx, s.sy);
+            }
+            ctx.stroke();
+
+            const x = 1.5 * Math.cos(tanAngle), y = Math.sin(tanAngle);
+            const fx = (2 * x) / 2.25, fy = 2 * y, norm = Math.hypot(fx, fy) || 1;
+            const pt = toS(x, y);
+
+            const t1 = toS(x + (fy / norm) * 1.35, y - (fx / norm) * 1.35);
+            const t2 = toS(x - (fy / norm) * 1.35, y + (fx / norm) * 1.35);
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(t1.sx, t1.sy); ctx.lineTo(t2.sx, t2.sy); ctx.stroke();
+
+            const gEnd = toS(x + (fx / norm) * 0.78, y + (fy / norm) * 0.78);
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(pt.sx, pt.sy); ctx.lineTo(gEnd.sx, gEnd.sy); ctx.stroke();
+            const ang = Math.atan2(gEnd.sy - pt.sy, gEnd.sx - pt.sx);
+            ctx.fillStyle = '#ef4444'; ctx.beginPath();
+            ctx.moveTo(gEnd.sx, gEnd.sy);
+            ctx.lineTo(gEnd.sx - 8 * Math.cos(ang - 0.5), gEnd.sy - 8 * Math.sin(ang - 0.5));
+            ctx.lineTo(gEnd.sx - 8 * Math.cos(ang + 0.5), gEnd.sy - 8 * Math.sin(ang + 0.5));
+            ctx.closePath(); ctx.fill();
+
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(pt.sx, pt.sy, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+            document.getElementById('trPt').textContent = '(' + x.toFixed(2) + ', ' + y.toFixed(2) + ')';
+            document.getElementById('trFx').textContent = fx.toFixed(2);
+            document.getElementById('trFy').textContent = fy.toFixed(2);
+            document.getElementById('trSlope').textContent = Math.abs(fy) < 0.08 ? '∞' : (-fx / fy).toFixed(2);
+        }
+
+        const examples = [
+            {
+                title: "1. Cercle x² + y² - 1 = 0 en (0, 1)",
+                center: [0, 1], scale: 115, amp: 0.55, isSingular: false,
+                html: '<span class="margin-tag">Ex 1</span>' +
+                    '<div class="sheet-title border-b border-blue-200 pb-1 mb-2">$F(x,y) = x^2 + y^2 - 1 = 0$ en $(0,1)$</div>' +
+                    '<div><strong>1. Existence :</strong> $F$ est $\\mathcal{C}^\\infty$, $F(0,1)=0$, $F_y = 2y \\implies$ <span class="ink-box-green">$F_y(0,1)=2\\neq 0$</span>.</div>' +
+                    '<div><strong>2. Dérivée :</strong> $\\varphi\'(0) = -\\dfrac{F_x(0,1)}{F_y(0,1)} = -\\dfrac{0}{2} =$ <span class="ink-box-red">$0$</span>.</div>' +
+                    '<div><strong>3. Tangente :</strong> <span class="ink-box-green">$y = 1$</span>.</div>' +
+                    '<div><strong>4. Dérivée seconde :</strong> $\\varphi\'\'(0) = -\\dfrac{2}{2} = -1$.</div>' +
+                    '<div><strong>5. DL₂ :</strong> <span class="ink-box-red">$\\varphi(x) = 1 - \\dfrac{x^2}{2} + o(x^2)$</span>.</div>' +
+                    '<div class="ink-green">Courbe <u>en dessous</u> de sa tangente ($\\varphi\'\' < 0$).</div>',
+                drawCurve: (ctx, toS) => {
+                    ctx.beginPath();
+                    for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.03) {
+                        const s = toS(Math.cos(a), Math.sin(a));
+                        if (a === 0) ctx.moveTo(s.sx, s.sy); else ctx.lineTo(s.sx, s.sy);
+                    }
+                    ctx.stroke();
+                },
+                phi: (x) => Math.sqrt(Math.max(0, 1 - x * x)),
+                dl1: () => 1,
+                dl2: (x) => 1 - 0.5 * x * x
+            },
+            {
+                title: "2. Courbe y³ + xy - 2 = 0 en (1, 1)",
+                center: [1, 1], scale: 110, amp: 0.65, isSingular: false,
+                html: '<span class="margin-tag">Ex 2</span>' +
+                    '<div class="sheet-title border-b border-blue-200 pb-1 mb-2">$F(x,y) = y^3 + xy - 2 = 0$ en $(1,1)$</div>' +
+                    '<div><strong>1. Existence :</strong> $F(1,1)=0$, $F_x=y=1$, <span class="ink-box-green">$F_y = 3y^2+x = 4 \\neq 0$</span>.</div>' +
+                    '<div><strong>2. Dérivée :</strong> <span class="ink-box-red">$\\varphi\'(1) = -\\dfrac{1}{4}$</span>.</div>' +
+                    '<div><strong>3. Tangente :</strong> <span class="ink-box-green">$y = 1 - \\dfrac{1}{4}(x-1)$</span>.</div>' +
+                    '<div><strong>4. Dérivée seconde :</strong> $\\varphi\'\'(1) = -\\dfrac{0 + 2(1)(-1/4) + 6(1/16)}{4} = \\dfrac{1}{32}$.</div>' +
+                    '<div><strong>5. DL₂ :</strong> $\\varphi(x) = 1 - \\dfrac{1}{4}(x-1) + \\dfrac{1}{64}(x-1)^2 + o\\big((x-1)^2\\big)$.</div>' +
+                    '<div class="ink-green">Courbe <u>au-dessus</u> de sa tangente ($\\varphi\'\' > 0$).</div>',
+                drawCurve: (ctx, toS) => {
+                    ctx.beginPath(); let first = true;
+                    for (let y = 0.25; y <= 1.8; y += 0.025) {
+                        const s = toS((2 - y * y * y) / y, y);
+                        if (first) { ctx.moveTo(s.sx, s.sy); first = false; } else ctx.lineTo(s.sx, s.sy);
+                    }
+                    ctx.stroke();
+                },
+                phi: (x) => {
+                    let y = 1;
+                    for (let i = 0; i < 12; i++) y -= (y*y*y + x*y - 2) / (3*y*y + x);
+                    return y;
+                },
+                dl1: (x) => 1 - 0.25 * (x - 1),
+                dl2: (x) => 1 - 0.25 * (x - 1) + (1 / 64) * (x - 1) * (x - 1)
+            },
+            {
+                title: "3. Folium de Descartes en (3/2, 3/2)",
+                center: [1.5, 1.5], scale: 105, amp: 0.35, isSingular: false,
+                html: '<span class="margin-tag">Ex 3</span>' +
+                    '<div class="sheet-title border-b border-blue-200 pb-1 mb-2">$F(x,y) = x^3 + y^3 - 3xy = 0$ en $(\\frac{3}{2},\\frac{3}{2})$</div>' +
+                    '<div><strong>1. Existence :</strong> $F(\\frac{3}{2},\\frac{3}{2})=0$, $F_x=\\frac{9}{4}$, <span class="ink-box-green">$F_y=\\frac{9}{4}\\neq 0$</span>.</div>' +
+                    '<div><strong>2. Dérivée :</strong> <span class="ink-box-red">$\\varphi\'(\\frac{3}{2}) = -1$</span>.</div>' +
+                    '<div><strong>3. Tangente :</strong> <span class="ink-box-green">$y = 3 - x$</span>.</div>' +
+                    '<div><strong>4. Dérivée seconde :</strong> $\\varphi\'\'(\\frac{3}{2}) = -\\dfrac{9+6+9}{9/4} = -\\dfrac{32}{3}$.</div>' +
+                    '<div><strong>5. DL₂ :</strong> $\\varphi(x) = \\frac{3}{2} - (x-\\frac{3}{2}) - \\frac{16}{3}(x-\\frac{3}{2})^2 + o((x-\\frac{3}{2})^2)$.</div>' +
+                    '<div class="ink-red">Boucle <u>en dessous</u> de la tangente $y = 3 - x$.</div>',
+                drawCurve: (ctx, toS) => {
+                    ctx.beginPath(); let first = true;
+                    for (let t = 0.01; t <= 4.5; t += 0.03) {
+                        const d = 1 + t * t * t;
+                        const s = toS((3 * t) / d, (3 * t * t) / d);
+                        if (first) { ctx.moveTo(s.sx, s.sy); first = false; } else ctx.lineTo(s.sx, s.sy);
+                    }
+                    ctx.stroke();
+                },
+                phi: (x) => {
+                    let y = 1.5 - (x - 1.5) - (16 / 3) * (x - 1.5) * (x - 1.5);
+                    for (let i = 0; i < 12; i++) y -= (x*x*x + y*y*y - 3*x*y) / (3*y*y - 3*x);
+                    return y;
+                },
+                dl1: (x) => 3 - x,
+                dl2: (x) => 1.5 - (x - 1.5) - (16 / 3) * (x - 1.5) * (x - 1.5)
+            },
+            {
+                title: "4. Point singulier x² - y² - 1 = 0 en (1, 0)",
+                center: [1, 0], scale: 110, amp: 0.55, isSingular: true,
+                html: '<span class="margin-tag">Ex 4</span>' +
+                    '<div class="sheet-title border-b border-rose-200 pb-1 mb-2">$F(x,y) = x^2 - y^2 - 1 = 0$ en $(1,0)$</div>' +
+                    '<div><strong>1. Échec pour $y=\\varphi(x)$ :</strong> $F(1,0)=0$, mais <span class="ink-box-red">$F_y(1,0) = 0$</span> !</div>' +
+                    '<div><strong>2. Tangente verticale :</strong> $F_x(1,0)=2\\neq 0 \\implies$ <span class="ink-box-green">$x = 1$</span>.</div>' +
+                    '<div><strong>3. Inversion des rôles :</strong> On exprime $x = \\psi(y) = \\sqrt{1 + y^2}$.</div>' +
+                    '<div><strong>4. DL₂ de $\\psi$ :</strong> <span class="ink-box-red">$\\psi(y) = 1 + \\dfrac{y^2}{2} + o(y^2)$</span>.</div>',
+                drawCurve: (ctx, toS) => {
+                    ctx.beginPath(); let first = true;
+                    for (let y = -1.4; y <= 1.4; y += 0.04) {
+                        const s = toS(Math.sqrt(1 + y * y), y);
+                        if (first) { ctx.moveTo(s.sx, s.sy); first = false; } else ctx.lineTo(s.sx, s.sy);
+                    }
+                    ctx.stroke();
+                }
+            }
+        ];
+
+        let curExIdx = 0, exTime = 0, exPlaying = true;
+        function selectExample(idx) {
+            curExIdx = idx; exTime = 0;
+            const det = document.getElementById('caseDetails');
+            det.innerHTML = examples[idx].html;
+            document.getElementById('exCanvasTitle').textContent = examples[idx].title;
+            document.querySelectorAll('.case-btn').forEach((b, i) => {
+                const isAct = i === idx;
+                b.classList.toggle('border-indigo-600', isAct && !examples[i].isSingular);
+                b.classList.toggle('bg-indigo-50/70', isAct && !examples[i].isSingular);
+                b.classList.toggle('border-rose-500', isAct && examples[i].isSingular);
+                b.classList.toggle('bg-rose-50/70', isAct && examples[i].isSingular);
+                b.classList.toggle('border-slate-200', !isAct);
+                b.classList.toggle('bg-white', !isAct);
+            });
+            renderMath(det);
+            drawExample();
+        }
+        document.querySelectorAll('.case-btn').forEach(b => b.addEventListener('click', () => selectExample(parseInt(b.dataset.case, 10))));
+        document.getElementById('exPlayPause').addEventListener('click', (e) => {
+            exPlaying = !exPlaying; e.target.textContent = exPlaying ? 'Pause' : 'Lecture';
+        });
+
+        function drawExample() {
+            const c = document.getElementById('exampleCanvas');
+            const { ctx, w, h } = sizeCanvas(c, 320);
+            const ex = examples[curExIdx];
+            const [x0, y0] = ex.center, scale = ex.scale;
+            const cx = w / 2 - x0 * scale, cy = h / 2 + y0 * scale;
+            const toS = (x, y) => ({ sx: cx + x * scale, sy: cy - y * scale });
+
+            ctx.clearRect(0, 0, w, h);
+            drawGrid2D(ctx, w, h, cx, cy, scale);
+
+            ctx.strokeStyle = '#4f46e5'; ctx.lineWidth = 3;
+            ex.drawCurve(ctx, toS);
+
+            if (!ex.isSingular) {
+                ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.setLineDash([6, 4]);
+                const s1 = toS(x0 - 1.2, ex.dl1(x0 - 1.2)), s2 = toS(x0 + 1.2, ex.dl1(x0 + 1.2));
+                ctx.beginPath(); ctx.moveTo(s1.sx, s1.sy); ctx.lineTo(s2.sx, s2.sy); ctx.stroke(); ctx.setLineDash([]);
+
+                ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.4; ctx.beginPath();
+                let first = true;
+                for (let x = x0 - 1.0; x <= x0 + 1.0; x += 0.025) {
+                    const s = toS(x, ex.dl2(x));
+                    if (first) { ctx.moveTo(s.sx, s.sy); first = false; } else ctx.lineTo(s.sx, s.sy);
+                }
+                ctx.stroke();
+
+                const x = x0 + ex.amp * Math.sin(exTime);
+                const yC = ex.phi(x), y1 = ex.dl1(x), y2 = ex.dl2(x);
+                const pC = toS(x, yC), p1 = toS(x, y1), p2 = toS(x, y2);
+                ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(p1.sx, p1.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(p2.sx, p2.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#4f46e5'; ctx.beginPath(); ctx.arc(pC.sx, pC.sy, 5.5, 0, Math.PI * 2); ctx.fill();
+
+                document.getElementById('rdX').textContent = x.toFixed(3);
+                document.getElementById('rdErr1').textContent = Math.abs(yC - y1).toFixed(4);
+                document.getElementById('rdErr2').textContent = Math.abs(yC - y2).toFixed(4);
+            } else {
+                const tTop = toS(1, 1.3), tBot = toS(1, -1.3);
+                ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+                ctx.beginPath(); ctx.moveTo(tTop.sx, tTop.sy); ctx.lineTo(tBot.sx, tBot.sy); ctx.stroke(); ctx.setLineDash([]);
+
+                const y = ex.amp * Math.sin(exTime);
+                const xC = Math.sqrt(1 + y * y), x2 = 1 + 0.5 * y * y;
+                const pC = toS(xC, y);
+                ctx.fillStyle = '#4f46e5'; ctx.beginPath(); ctx.arc(pC.sx, pC.sy, 5.5, 0, Math.PI * 2); ctx.fill();
+                document.getElementById('rdX').textContent = 'y=' + y.toFixed(2);
+                document.getElementById('rdErr1').textContent = Math.abs(xC - 1).toFixed(4);
+                document.getElementById('rdErr2').textContent = Math.abs(xC - x2).toFixed(4);
+            }
+            const pt0 = toS(x0, y0);
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(pt0.sx, pt0.sy, 5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        function render3D(ctx, w, h, scene, state, opts) {
+            const o = opts || {};
+            const showSurface = o.showSurface !== false;
+            const showPlane0 = o.showPlane0 !== false;
+            const showCurve = o.showCurve !== false;
+            const showTanPlane = o.showTanPlane !== false;
+            const showGrad = o.showGrad !== false;
+            const showTanLine = o.showTanLine !== false;
+            const steps = o.steps || 14;
+
+            ctx.clearRect(0, 0, w, h);
+            const bg = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.72);
+            bg.addColorStop(0, '#0f172a');
+            bg.addColorStop(1, '#020617');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+
+            const R = scene.range;
+            const proj = (x, y, z) => {
+                const dx = x - scene.x0, dy = y - scene.y0, dz = z * scene.zScale;
+                const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+                const rx = dx * cosY - dy * sinY, ry = dx * sinY + dy * cosY;
+                const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+                const ry2 = ry * cosP - dz * sinP, rz2 = ry * sinP + dz * cosP;
+                const fov = Math.min(w, h) * 0.92 * state.zoom;
+                const persp = fov / Math.max(1.2, 5.8 + ry2);
+                return { sx: w / 2 + rx * persp, sy: h / 2 - rz2 * persp, depth: ry2 };
+            };
+
+            if (showPlane0) {
+                const c1 = proj(scene.x0 - R, scene.y0 - R, 0);
+                const c2 = proj(scene.x0 + R, scene.y0 - R, 0);
+                const c3 = proj(scene.x0 + R, scene.y0 + R, 0);
+                const c4 = proj(scene.x0 - R, scene.y0 + R, 0);
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(c1.sx, c1.sy); ctx.lineTo(c2.sx, c2.sy);
+                ctx.lineTo(c3.sx, c3.sy); ctx.lineTo(c4.sx, c4.sy);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+
+            if (showSurface) {
+                const quads = [];
+                const d = (2 * R) / steps;
+                const clamp = (v) => Math.max(-scene.zClamp, Math.min(scene.zClamp, v));
+                for (let i = 0; i < steps; i++) {
+                    for (let j = 0; j < steps; j++) {
+                        const x1 = scene.x0 - R + i * d, y1 = scene.y0 - R + j * d;
+                        const x2 = x1 + d, y2 = y1 + d;
+                        const z1 = clamp(scene.f(x1, y1)), z2 = clamp(scene.f(x2, y1));
+                        const z3 = clamp(scene.f(x2, y2)), z4 = clamp(scene.f(x1, y2));
+                        const p1 = proj(x1, y1, z1), p2 = proj(x2, y1, z2), p3 = proj(x2, y2, z3), p4 = proj(x1, y2, z4);
+                        quads.push({ pts: [p1, p2, p3, p4], depth: (p1.depth + p2.depth + p3.depth + p4.depth) / 4, zAvg: (z1 + z2 + z3 + z4) / 4 });
+                    }
+                }
+                quads.sort((a, b) => b.depth - a.depth);
+                for (const q of quads) {
+                    const t = Math.max(-1, Math.min(1, q.zAvg / scene.zClamp));
+                    ctx.fillStyle = t >= 0 ? 'rgba(244,63,94,' + (0.18 + 0.44 * t) + ')' : 'rgba(59,130,246,' + (0.18 + 0.44 * (-t)) + ')';
+                    ctx.strokeStyle = 'rgba(226,232,240,0.16)';
+                    ctx.lineWidth = 0.7;
+                    ctx.beginPath();
+                    ctx.moveTo(q.pts[0].sx, q.pts[0].sy); ctx.lineTo(q.pts[1].sx, q.pts[1].sy);
+                    ctx.lineTo(q.pts[2].sx, q.pts[2].sy); ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                }
+            }
+
+            const origin = proj(scene.x0, scene.y0, 0);
+            const axX = proj(scene.x0 + R * 0.9, scene.y0, 0);
+            const axY = proj(scene.x0, scene.y0 + R * 0.9, 0);
+            const axZ = proj(scene.x0, scene.y0, scene.zClamp * 0.9);
+            ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(148,163,184,0.55)';
+            ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axX.sx, axX.sy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axY.sx, axY.sy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(axZ.sx, axZ.sy); ctx.stroke();
+            ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.fillText('x', axX.sx + 4, axX.sy); ctx.fillText('y', axY.sx + 4, axY.sy); ctx.fillText('z', axZ.sx + 4, axZ.sy - 3);
+
+            if (showCurve) {
+                const pts = scene.curvePts();
+                if (pts.length > 1) {
+                    ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3.8;
+                    ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    pts.forEach((pt, i) => {
+                        const s = proj(pt[0], pt[1], 0);
+                        if (i === 0) ctx.moveTo(s.sx, s.sy); else ctx.lineTo(s.sx, s.sy);
+                    });
+                    ctx.stroke(); ctx.restore();
+                }
+            }
+
+            const fx0 = scene.fx(scene.x0, scene.y0), fy0 = scene.fy(scene.x0, scene.y0);
+            const hasGrad = Math.abs(fx0) > 1e-6 || Math.abs(fy0) > 1e-6;
+
+            if (showTanPlane && hasGrad) {
+                const tr = R * 0.55;
+                const tz = (dx, dy) => Math.max(-scene.zClamp, Math.min(scene.zClamp, fx0 * dx + fy0 * dy));
+                const tp1 = proj(scene.x0 - tr, scene.y0 - tr, tz(-tr, -tr));
+                const tp2 = proj(scene.x0 + tr, scene.y0 - tr, tz(tr, -tr));
+                const tp3 = proj(scene.x0 + tr, scene.y0 + tr, tz(tr, tr));
+                const tp4 = proj(scene.x0 - tr, scene.y0 + tr, tz(-tr, tr));
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.22)'; ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)'; ctx.lineWidth = 1.4;
+                ctx.beginPath();
+                ctx.moveTo(tp1.sx, tp1.sy); ctx.lineTo(tp2.sx, tp2.sy);
+                ctx.lineTo(tp3.sx, tp3.sy); ctx.lineTo(tp4.sx, tp4.sy);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+
+            const norm = Math.hypot(fx0, fy0) || 1;
+            if (showTanLine && hasGrad) {
+                const tx = (-fy0 / norm) * (R * 0.85), ty = (fx0 / norm) * (R * 0.85);
+                const t1 = proj(scene.x0 - tx, scene.y0 - ty, 0);
+                const t2 = proj(scene.x0 + tx, scene.y0 + ty, 0);
+                ctx.save(); ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3.8;
+                ctx.shadowColor = '#10b981'; ctx.shadowBlur = 9;
+                ctx.beginPath(); ctx.moveTo(t1.sx, t1.sy); ctx.lineTo(t2.sx, t2.sy); ctx.stroke(); ctx.restore();
+            }
+
+            if (showGrad && hasGrad) {
+                const gx = (fx0 / norm) * (R * 0.6), gy = (fy0 / norm) * (R * 0.6);
+                const gEnd = proj(scene.x0 + gx, scene.y0 + gy, 0);
+                ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3.2;
+                ctx.beginPath(); ctx.moveTo(origin.sx, origin.sy); ctx.lineTo(gEnd.sx, gEnd.sy); ctx.stroke();
+                const ang = Math.atan2(gEnd.sy - origin.sy, gEnd.sx - origin.sx);
+                ctx.fillStyle = '#fb7185'; ctx.beginPath();
+                ctx.moveTo(gEnd.sx, gEnd.sy);
+                ctx.lineTo(gEnd.sx - 9 * Math.cos(ang - 0.5), gEnd.sy - 9 * Math.sin(ang - 0.5));
+                ctx.lineTo(gEnd.sx - 9 * Math.cos(ang + 0.5), gEnd.sy - 9 * Math.sin(ang + 0.5));
+                ctx.closePath(); ctx.fill();
+                ctx.font = 'bold 12px Inter, sans-serif'; ctx.fillText('∇F', gEnd.sx + 5, gEnd.sy - 3);
+            }
+
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(origin.sx, origin.sy, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Inter, sans-serif'; ctx.fillText('M₀', origin.sx + 8, origin.sy - 8);
+        }
+
+        function attach3DInteractions(canvas, state, onZoomChange) {
+            let dragging = false, lastX = 0, lastY = 0, pinchDist = null;
+
+            canvas.addEventListener('mousedown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+            window.addEventListener('mouseup', () => { dragging = false; });
+            window.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                state.yaw += (e.clientX - lastX) * 0.008;
+                state.pitch = Math.max(0.15, Math.min(1.4, state.pitch + (e.clientY - lastY) * 0.008));
+                lastX = e.clientX; lastY = e.clientY;
+            });
+
+            canvas.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                state.zoom = Math.max(0.4, Math.min(3.0, state.zoom + (e.deltaY < 0 ? 0.12 : -0.12)));
+                onZoomChange();
+            }, { passive: false });
+
+            canvas.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    dragging = true; pinchDist = null;
+                    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    dragging = false;
+                    pinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                }
+            }, { passive: true });
+            canvas.addEventListener('touchend', () => { dragging = false; pinchDist = null; });
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && pinchDist) {
+                    e.preventDefault();
+                    const d = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    state.zoom = Math.max(0.4, Math.min(3.0, state.zoom * (d / pinchDist)));
+                    pinchDist = d;
+                    onZoomChange();
+                } else if (dragging && e.touches.length === 1) {
+                    state.yaw += (e.touches[0].clientX - lastX) * 0.008;
+                    state.pitch = Math.max(0.15, Math.min(1.4, state.pitch + (e.touches[0].clientY - lastY) * 0.008));
+                    lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+                }
+            }, { passive: false });
+        }
+
+        const exercisesData = [
+            {
+                id: 1, title: "Exercice 1 : Ellipse x² + 2y² - 3 = 0 en (1, 1)",
+                statement: "On considère $F(x, y) = x^2 + 2y^2 - 3 = 0$ au voisinage de $M_0(1, 1)$.",
+                fields: [
+                    { id: "ex1-fy", label: "$F_y(1, 1) =$", type: "text", placeholder: "ex: 4", ans: ["4"], pts: 1 },
+                    { id: "ex1-phi1", label: "$\\varphi'(1) =$", type: "text", placeholder: "ex: -1/2", ans: ["-1/2", "-0.5"], pts: 1.5 },
+                    { id: "ex1-pos", label: "Position courbe / tangente", type: "select", options: [["", "Choisir..."], ["dessous", "En dessous (φ'' < 0)"], ["dessus", "Au-dessus (φ'' > 0)"]], ans: ["dessous"], pts: 1.5 }
+                ],
+                corr: '<span class="margin-tag">/4 pts</span>' +
+                    '<div class="sheet-title border-b border-blue-200 pb-1 mb-2">Correction Exercice 1</div>' +
+                    '<div><strong>1. Existence :</strong> $F(1,1)=0$, $F_x=2x=2$, <span class="ink-box-green">$F_y=4y=4 \\neq 0$</span> <span class="ink-red">(1 pt)</span>.</div>' +
+                    '<div><strong>2. Dérivée :</strong> $\\varphi\'(1) = -\\dfrac{2}{4} =$ <span class="ink-box-red">$-\\dfrac{1}{2}$</span> <span class="ink-red">(1,5 pt)</span>.</div>' +
+                    '<div><strong>3. Concavité :</strong> $\\varphi\'\'(1) = -\\dfrac{2+4(1/4)}{4} = -\\dfrac{3}{4} < 0$. <span class="ink-green">Courbe en dessous de sa tangente</span> <span class="ink-red">(1,5 pt)</span>.</div>',
+                scene: {
+                    x0: 1, y0: 1, range: 1.6, zScale: 0.3, zClamp: 2.5,
+                    f: (x, y) => x*x + 2*y*y - 3, fx: (x) => 2*x, fy: (x, y) => 4*y,
+                    curvePts: () => {
+                        const p = [];
+                        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.06) {
+                            const x = Math.sqrt(3) * Math.cos(a), y = Math.sqrt(1.5) * Math.sin(a);
+                            if (Math.abs(x - 1) <= 1.55 && Math.abs(y - 1) <= 1.55) p.push([x, y]);
+                        }
+                        return p;
+                    }
+                },
+                state: { yaw: 0.7, pitch: 0.52, zoom: 1.0, autoRot: true, layers: { showSurface: true, showPlane0: true, showCurve: true, showTanPlane: true, showGrad: true, showTanLine: true } }
+            },
+            {
+                id: 2, title: "Exercice 2 : Courbe y³ + x²y - 2 = 0 en (1, 1)",
+                statement: "On considère $F(x, y) = y^3 + x^2 y - 2 = 0$ au voisinage de $M_0(1, 1)$.",
+                fields: [
+                    { id: "ex2-fy", label: "$F_y(1, 1) =$", type: "text", placeholder: "ex: 4", ans: ["4"], pts: 1.5 },
+                    { id: "ex2-phi1", label: "$\\varphi'(1) =$", type: "text", placeholder: "ex: -1/2", ans: ["-1/2", "-0.5"], pts: 1.5 },
+                    { id: "ex2-tfi", label: "TFI applicable ?", type: "select", options: [["", "Choisir..."], ["oui", "Oui (Fᵧ ≠ 0)"], ["non", "Non (Fᵧ = 0)"]], ans: ["oui"], pts: 1 }
+                ],
+                corr: '<span class="margin-tag">/4 pts</span>' +
+                    '<div class="sheet-title border-b border-blue-200 pb-1 mb-2">Correction Exercice 2</div>' +
+                    '<div><strong>1. Existence :</strong> $F(1,1)=0$, $F_x=2xy=2$, <span class="ink-box-green">$F_y=3y^2+x^2=4 \\neq 0$</span> <span class="ink-red">(1,5 pt)</span>. Donc TFI applicable <span class="ink-red">(1 pt)</span>.</div>' +
+                    '<div><strong>2. Dérivée :</strong> $\\varphi\'(1) = -\\dfrac{2}{4} =$ <span class="ink-box-red">$-\\dfrac{1}{2}$</span> <span class="ink-red">(1,5 pt)</span>.</div>' +
+                    '<div><strong>3. Tangente :</strong> $y = 1 - \\dfrac{1}{2}(x - 1)$.</div>',
+                scene: {
+                    x0: 1, y0: 1, range: 1.4, zScale: 0.3, zClamp: 2.4,
+                    f: (x, y) => y*y*y + x*x*y - 2, fx: (x, y) => 2*x*y, fy: (x, y) => 3*y*y + x*x,
+                    curvePts: () => {
+                        const p = [];
+                        for (let y = 0.35; y <= 1.6; y += 0.03) {
+                            const val = (2 - y*y*y) / y;
+                            if (val >= 0) {
+                                const x = Math.sqrt(val);
+                                if (Math.abs(x - 1) <= 1.35) p.push([x, y]);
+                            }
+                        }
+                        return p;
+                    }
+                },
+                state: { yaw: 0.55, pitch: 0.5, zoom: 1.0, autoRot: true, layers: { showSurface: true, showPlane0: true, showCurve: true, showTanPlane: true, showGrad: true, showTanLine: true } }
+            },
+            {
+                id: 3, title: "Exercice 3 : Folium x³ + y³ - 2xy = 0 en (1, 1)",
+                statement: "On considère $F(x, y) = x^3 + y^3 - 2xy = 0$ au voisinage de $M_0(1, 1)$.",
+                fields: [
+                    { id: "ex3-fy", label: "$F_y(1, 1) =$", type: "text", placeholder: "ex: 1", ans: ["1"], pts: 1.5 },
+                    { id: "ex3-phi1", label: "$\\varphi'(1) =$", type: "text", placeholder: "ex: -1", ans: ["-1"], pts: 1.5 },
+                    { id: "ex3-tang", label: "Tangente en (1, 1)", type: "select", options: [["", "Choisir..."], ["y=2-x", "y = 2 - x"], ["y=x", "y = x"]], ans: ["y=2-x"], pts: 1 }
+                ],
+                corr: '<span class="margin-tag">/4 pts</span>' +
+                    '<div class="sheet-title border-b border-blue-200 pb-1 mb-2">Correction Exercice 3</div>' +
+                    '<div><strong>1. Dérivées :</strong> $F_x=3x^2-2y=1$, <span class="ink-box-green">$F_y=3y^2-2x=1 \\neq 0$</span> <span class="ink-red">(1,5 pt)</span>.</div>' +
+                    '<div><strong>2. Dérivée :</strong> $\\varphi\'(1) = -\\dfrac{1}{1} =$ <span class="ink-box-red">$-1$</span> <span class="ink-red">(1,5 pt)</span>.</div>' +
+                    '<div><strong>3. Tangente :</strong> <span class="ink-box-green">$y = 2 - x$</span> <span class="ink-red">(1 pt)</span>.</div>',
+                scene: {
+                    x0: 1, y0: 1, range: 1.2, zScale: 0.45, zClamp: 2.0,
+                    f: (x, y) => x*x*x + y*y*y - 2*x*y, fx: (x, y) => 3*x*x - 2*y, fy: (x, y) => 3*y*y - 2*x,
+                    curvePts: () => {
+                        const p = [];
+                        for (let t = 0.08; t <= 4.0; t += 0.05) {
+                            const d = 1 + t*t*t;
+                            const x = (2*t) / d, y = (2*t*t) / d;
+                            if (Math.abs(x - 1) <= 1.15 && Math.abs(y - 1) <= 1.15) p.push([x, y]);
+                        }
+                        return p;
+                    }
+                },
+                state: { yaw: 0.85, pitch: 0.52, zoom: 1.0, autoRot: true, layers: { showSurface: true, showPlane0: true, showCurve: true, showTanPlane: true, showGrad: true, showTanLine: true } }
+            },
+            {
+                id: 4, title: "Exercice 4 : Exponentielle eʸ + xy - 1 = 0 en (0, 0)",
+                statement: "On considère $F(x, y) = e^y + xy - 1 = 0$ au voisinage de $M_0(0, 0)$.",
+                fields: [
+                    { id: "ex4-fy", label: "$F_y(0, 0) =$", type: "text", placeholder: "ex: 1", ans: ["1"], pts: 1.5 },
+                    { id: "ex4-phi1", label: "$\\varphi'(0) =$", type: "text", placeholder: "ex: 0", ans: ["0"], pts: 1.5 },
+                    { id: "ex4-tang", label: "Tangente en (0, 0)", type: "select", options: [["", "Choisir..."], ["y=0", "y = 0"], ["y=x", "y = x"]], ans: ["y=0"], pts: 1 }
+                ],
+                corr: '<span class="margin-tag">/4 pts</span>' +
+                    '<div class="sheet-title border-b border-blue-200 pb-1 mb-2">Correction Exercice 4</div>' +
+                    '<div><strong>1. Dérivées :</strong> $F_x=y=0$, <span class="ink-box-green">$F_y=e^y+x=1 \\neq 0$</span> <span class="ink-red">(1,5 pt)</span>.</div>' +
+                    '<div><strong>2. Dérivée :</strong> $\\varphi\'(0) = -\\dfrac{0}{1} =$ <span class="ink-box-red">$0$</span> <span class="ink-red">(1,5 pt)</span>.</div>' +
+                    '<div><strong>3. Tangente :</strong> <span class="ink-box-green">$y = 0$</span> <span class="ink-red">(1 pt)</span>.</div>',
+                scene: {
+                    x0: 0, y0: 0, range: 1.4, zScale: 0.45, zClamp: 2.2,
+                    f: (x, y) => Math.exp(y) + x*y - 1, fx: (x, y) => y, fy: (x, y) => Math.exp(y) + x,
+                    curvePts: () => {
+                        const p = [];
+                        for (let y = -1.2; y <= 0.7; y += 0.04) {
+                            if (Math.abs(y) < 0.02) { p.push([0, 0]); continue; }
+                            const x = (1 - Math.exp(y)) / y;
+                            if (Math.abs(x) <= 1.35) p.push([x, y]);
+                        }
+                        return p;
+                    }
+                },
+                state: { yaw: 0.4, pitch: 0.55, zoom: 1.0, autoRot: true, layers: { showSurface: true, showPlane0: true, showCurve: true, showTanPlane: true, showGrad: true, showTanLine: true } }
+            },
+            {
+                id: 5, title: "Exercice 5 : Cas singulier (x - 1)² + y² - 1 = 0 en (0, 0)",
+                statement: "On considère $F(x, y) = (x - 1)^2 + y^2 - 1 = 0$ au voisinage de $M_0(0, 0)$.",
+                fields: [
+                    { id: "ex5-fy", label: "$F_y(0, 0) =$", type: "text", placeholder: "ex: 0", ans: ["0"], pts: 1.5 },
+                    { id: "ex5-fx", label: "$F_x(0, 0) =$", type: "text", placeholder: "ex: -2", ans: ["-2"], pts: 1 },
+                    { id: "ex5-tang", label: "Nature de la tangente", type: "select", options: [["", "Choisir..."], ["vert", "Verticale (x = 0)"], ["horiz", "Horizontale (y = 0)"]], ans: ["vert"], pts: 1.5 }
+                ],
+                corr: '<span class="margin-tag">/4 pts</span>' +
+                    '<div class="sheet-title border-b border-rose-200 pb-1 mb-2">Correction Exercice 5</div>' +
+                    '<div><strong>1. Échec pour $y=\\varphi(x)$ :</strong> $F_x(0,0)=$ <span class="ink-box-red">$-2$</span> <span class="ink-red">(1 pt)</span> et <span class="ink-box-red">$F_y(0,0) = 0$</span> <span class="ink-red">(1,5 pt)</span>.</div>' +
+                    '<div><strong>2. Conclusion :</strong> La tangente est <span class="ink-box-green">verticale d\'équation $x = 0$</span> <span class="ink-red">(1,5 pt)</span>.</div>',
+                scene: {
+                    x0: 0, y0: 0, range: 1.4, zScale: 0.4, zClamp: 2.2,
+                    f: (x, y) => (x-1)*(x-1) + y*y - 1, fx: (x) => 2*(x-1), fy: (x, y) => 2*y,
+                    curvePts: () => {
+                        const p = [];
+                        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.06) {
+                            const x = 1 + Math.cos(a), y = Math.sin(a);
+                            if (Math.abs(x) <= 1.35 && Math.abs(y) <= 1.35) p.push([x, y]);
+                        }
+                        return p;
+                    }
+                },
+                state: { yaw: 0.9, pitch: 0.5, zoom: 1.0, autoRot: true, layers: { showSurface: true, showPlane0: true, showCurve: true, showTanPlane: true, showGrad: true, showTanLine: true } }
+            }
+        ];
+
+        const exScores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+        function buildExercises() {
+            const container = document.getElementById('exercisesContainer');
+            container.innerHTML = exercisesData.map(ex => {
+                const fieldsHtml = ex.fields.map(f => {
+                    if (f.type === 'select') {
+                        const opts = f.options.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+                        return '<div class="flex flex-col gap-1"><label class="text-xs font-bold text-slate-700">' + f.label + '</label>' +
+                            '<select id="' + f.id + '" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500">' + opts + '</select></div>';
+                    }
+                    return '<div class="flex flex-col gap-1"><label class="text-xs font-bold text-slate-700">' + f.label + '</label>' +
+                        '<input id="' + f.id + '" type="text" placeholder="' + f.placeholder + '" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:ring-2 focus:ring-indigo-500"></div>';
+                }).join('');
+
+                return '<article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+                    '<div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">' +
+                        '<div><h3 class="text-base sm:text-lg font-extrabold text-slate-900">' + ex.title + '</h3>' +
+                        '<p class="text-xs sm:text-sm text-slate-600 mt-0.5">' + ex.statement + '</p></div>' +
+                        '<span id="badge-ex' + ex.id + '" class="px-3 py-1 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">0 / 4 pts</span>' +
+                    '</div>' +
+                    '<div class="p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">' +
+                        '<div class="lg:col-span-6 space-y-4">' +
+                            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">' + fieldsHtml + '</div>' +
+                            '<div class="flex flex-wrap items-center gap-2">' +
+                                '<button onclick="gradeEx(' + ex.id + ')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold">Vérifier ma note</button>' +
+                                '<button onclick="toggleCorr(' + ex.id + ')" class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold">Voir la correction manuscrite au stylo</button>' +
+                                '<span id="fb-ex' + ex.id + '" class="text-xs font-semibold"></span>' +
+                            '</div>' +
+                            '<div id="corr-ex' + ex.id + '" class="hidden paper-sheet space-y-1">' + ex.corr + '</div>' +
+                        '</div>' +
+                        '<div class="lg:col-span-6 bg-slate-900 rounded-2xl p-3 border border-slate-800 space-y-2.5">' +
+                            '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
+                                '<span class="text-[11px] font-bold text-cyan-300 uppercase">Carte 3D &bull; Ex ' + ex.id + '</span>' +
+                                '<div class="flex items-center gap-1">' +
+                                    '<button onclick="zoomEx(' + ex.id + ', -0.2)" class="w-7 h-7 rounded bg-slate-700 hover:bg-slate-600 text-white font-bold flex items-center justify-center">−</button>' +
+                                    '<span id="zoom-ex' + ex.id + '" class="text-[11px] font-mono text-cyan-300 w-10 text-center">100%</span>' +
+                                    '<button onclick="zoomEx(' + ex.id + ', 0.2)" class="w-7 h-7 rounded bg-slate-700 hover:bg-slate-600 text-white font-bold flex items-center justify-center">+</button>' +
+                                    '<button onclick="resetEx3d(' + ex.id + ')" class="w-7 h-7 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold flex items-center justify-center">↺</button>' +
+                                    '<button onclick="toggleExRot(' + ex.id + ', this)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-[11px] text-slate-200 font-semibold ml-1">Pause</button>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 cursor-grab active:cursor-grabbing touch-none">' +
+                                '<canvas id="ex3d-canvas-' + ex.id + '" class="canvas-3d-ex"></canvas>' +
+                            '</div>' +
+                            '<div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-[11px] text-slate-200">' +
+                                '<div class="font-bold text-slate-400 uppercase tracking-wider mb-1.5">Légende de la carte (cliquer pour filtrer)</div>' +
+                                '<div class="flex flex-wrap gap-x-3 gap-y-1.5">' +
+                                    '<span onclick="toggleExLayer(' + ex.id + ', \'showCurve\', this)" class="ex-legend-chip flex items-center gap-1.5"><span class="w-3.5 h-1 rounded-full bg-amber-400"></span> Courbe implicite $F=0$</span>' +
+                                    '<span onclick="toggleExLayer(' + ex.id + ', \'showTanLine\', this)" class="ex-legend-chip flex items-center gap-1.5"><span class="w-3.5 h-1 rounded-full bg-emerald-400"></span> Tangente</span>' +
+                                    '<span onclick="toggleExLayer(' + ex.id + ', \'showTanPlane\', this)" class="ex-legend-chip flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-300/40 border border-amber-300"></span> Plan tangent</span>' +
+                                    '<span onclick="toggleExLayer(' + ex.id + ', \'showGrad\', this)" class="ex-legend-chip flex items-center gap-1.5"><span class="w-3.5 h-1 rounded-full bg-rose-400"></span> Gradient $\\nabla F$</span>' +
+                                    '<span onclick="toggleExLayer(' + ex.id + ', \'showSurface\', this)" class="ex-legend-chip flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-gradient-to-r from-blue-500 to-rose-500"></span> Surface $z=F(x,y)$</span>' +
+                                    '<span onclick="toggleExLayer(' + ex.id + ', \'showPlane0\', this)" class="ex-legend-chip flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-400/30 border border-sky-400"></span> Plan $z=0$</span>' +
+                                    '<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white border border-slate-900"></span> Point $M_0$</span>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</div></article>';
+            }).join('');
+
+            exercisesData.forEach(ex => {
+                const canvas = document.getElementById('ex3d-canvas-' + ex.id);
+                attach3DInteractions(canvas, ex.state, () => {
+                    document.getElementById('zoom-ex' + ex.id).textContent = Math.round(ex.state.zoom * 100) + '%';
+                });
+            });
+        }
+
+        function toggleExLayer(id, key, el) {
+            const ex = exercisesData.find(x => x.id === id);
+            if (!ex) return;
+            ex.state.layers[key] = !ex.state.layers[key];
+            el.classList.toggle('off', !ex.state.layers[key]);
+        }
+
+        function gradeEx(id) {
+            const ex = exercisesData.find(x => x.id === id);
+            let s = 0;
+            ex.fields.forEach(f => {
+                const v = (document.getElementById(f.id).value || '').trim().toLowerCase().replace(',', '.');
+                if (f.ans.map(a => a.toLowerCase()).includes(v)) s += f.pts;
+            });
+            exScores[id] = s;
+            const b = document.getElementById('badge-ex' + id);
+            b.textContent = s + ' / 4 pts';
+            b.className = s === 4 ? 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold' :
+                (s >= 2 ? 'px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold' : 'px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold');
+            const total = Object.values(exScores).reduce((a, c) => a + c, 0);
+            document.getElementById('globalScore').textContent = total;
+            document.getElementById('globalMention').textContent = total === 0 ? 'Non évalué' : (total < 10 ? 'À revoir' : (total < 14 ? 'Assez bien' : (total < 17 ? 'Bien !' : 'Excellent !')));
+        }
+        function toggleCorr(id) {
+            const el = document.getElementById('corr-ex' + id);
+            el.classList.toggle('hidden');
+            if (!el.classList.contains('hidden')) renderMath(el);
+        }
+        function zoomEx(id, d) {
+            const ex = exercisesData.find(x => x.id === id);
+            ex.state.zoom = Math.max(0.4, Math.min(3.0, ex.state.zoom + d));
+            document.getElementById('zoom-ex' + id).textContent = Math.round(ex.state.zoom * 100) + '%';
+        }
+        function resetEx3d(id) {
+            const ex = exercisesData.find(x => x.id === id);
+            ex.state.yaw = 0.65; ex.state.pitch = 0.52; ex.state.zoom = 1.0;
+            document.getElementById('zoom-ex' + id).textContent = '100%';
+        }
+        function toggleExRot(id, btn) {
+            const ex = exercisesData.find(x => x.id === id);
+            ex.state.autoRot = !ex.state.autoRot;
+            btn.textContent = ex.state.autoRot ? 'Pause' : 'Lecture';
+        }
+        function drawAllEx3d() {
+            exercisesData.forEach(ex => {
+                const c = document.getElementById('ex3d-canvas-' + ex.id);
+                if (!c) return;
+                const { ctx, w, h } = sizeCanvas(c, 340);
+                render3D(ctx, w, h, ex.scene, ex.state, {
+                    steps: 12,
+                    showSurface: ex.state.layers.showSurface,
+                    showPlane0: ex.state.layers.showPlane0,
+                    showCurve: ex.state.layers.showCurve,
+                    showTanPlane: ex.state.layers.showTanPlane,
+                    showGrad: ex.state.layers.showGrad,
+                    showTanLine: ex.state.layers.showTanLine
+                });
+            });
+        }
+
+        const mainScenes3d = [
+            {
+                title: "Surface 3D : Cercle x² + y² - 1 en M₀(0, 1)",
+                info: "F(x,y) = x² + y² - 1\n∇F(0,1) = (0, 2) | φ'(0) = 0",
+                x0: 0, y0: 1, range: 1.5, zScale: 0.35, zClamp: 2.2,
+                f: (x, y) => x*x + y*y - 1, fx: (x) => 2*x, fy: (x, y) => 2*y,
+                curvePts: () => {
+                    const p = [];
+                    for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.05) p.push([Math.cos(a), Math.sin(a)]);
+                    return p;
+                }
+            },
+            {
+                title: "Surface 3D : y³ + xy - 2 en M₀(1, 1)",
+                info: "F(x,y) = y³ + xy - 2\n∇F(1,1) = (1, 4) | φ'(1) = -1/4",
+                x0: 1, y0: 1, range: 1.4, zScale: 0.3, zClamp: 2.4,
+                f: (x, y) => y*y*y + x*y - 2, fx: (x, y) => y, fy: (x, y) => 3*y*y + x,
+                curvePts: () => {
+                    const p = [];
+                    for (let y = 0.35; y <= 1.65; y += 0.03) {
+                        const x = (2 - y*y*y) / y;
+                        if (Math.abs(x - 1) <= 1.35) p.push([x, y]);
+                    }
+                    return p;
+                }
+            },
+            {
+                title: "Surface 3D : Folium x³ + y³ - 3xy en (3/2, 3/2)",
+                info: "F(x,y) = x³ + y³ - 3xy\n∇F = (9/4, 9/4) | φ' = -1",
+                x0: 1.5, y0: 1.5, range: 1.4, zScale: 0.32, zClamp: 2.4,
+                f: (x, y) => x*x*x + y*y*y - 3*x*y, fx: (x, y) => 3*x*x - 3*y, fy: (x, y) => 3*y*y - 3*x,
+                curvePts: () => {
+                    const p = [];
+                    for (let t = 0.05; t <= 4.2; t += 0.04) {
+                        const d = 1 + t*t*t;
+                        const x = (3*t) / d, y = (3*t*t) / d;
+                        if (Math.abs(x - 1.5) <= 1.35 && Math.abs(y - 1.5) <= 1.35) p.push([x, y]);
+                    }
+                    return p;
+                }
+            },
+            {
+                title: "Surface 3D : Point singulier x² - y² - 1 en (1, 0)",
+                info: "F(x,y) = x² - y² - 1\n∇F(1,0) = (2, 0) | Tangente verticale x = 1",
+                x0: 1, y0: 0, range: 1.4, zScale: 0.38, zClamp: 2.2,
+                f: (x, y) => x*x - y*y - 1, fx: (x) => 2*x, fy: (x, y) => -2*y,
+                curvePts: () => {
+                    const p = [];
+                    for (let y = -1.2; y <= 1.2; y += 0.04) {
+                        const x = Math.sqrt(1 + y*y);
+                        if (Math.abs(x - 1) <= 1.35) p.push([x, y]);
+                    }
+                    return p;
+                }
+            }
+        ];
+
+        let curMain3d = 0;
+        const main3dState = { yaw: 0.65, pitch: 0.52, zoom: 1.0, autoRot: true };
+        const main3dCanvas = document.getElementById('main3dCanvas');
+
+        function updateMain3dZoomBadge() {
+            document.getElementById('main3dZoomBadge').textContent = Math.round(main3dState.zoom * 100) + '%';
+        }
+        attach3DInteractions(main3dCanvas, main3dState, updateMain3dZoomBadge);
+
+        document.getElementById('main3dZoomIn').addEventListener('click', () => {
+            main3dState.zoom = Math.min(3.0, main3dState.zoom + 0.2); updateMain3dZoomBadge();
+        });
+        document.getElementById('main3dZoomOut').addEventListener('click', () => {
+            main3dState.zoom = Math.max(0.4, main3dState.zoom - 0.2); updateMain3dZoomBadge();
+        });
+        document.getElementById('main3dReset').addEventListener('click', () => {
+            main3dState.yaw = 0.65; main3dState.pitch = 0.52; main3dState.zoom = 1.0; updateMain3dZoomBadge();
+        });
+        document.getElementById('main3dAutoRot').addEventListener('click', (e) => {
+            main3dState.autoRot = !main3dState.autoRot; e.target.textContent = main3dState.autoRot ? 'Pause' : 'Lecture';
+        });
+
+        function selectMain3d(idx) {
+            curMain3d = idx;
+            document.getElementById('main3dTitle').textContent = mainScenes3d[idx].title;
+            document.getElementById('main3dInfo').innerText = mainScenes3d[idx].info;
+            document.querySelectorAll('.c3-btn').forEach((b, i) => {
+                b.classList.toggle('border-indigo-600', i === idx && idx !== 3);
+                b.classList.toggle('bg-indigo-50/70', i === idx && idx !== 3);
+                b.classList.toggle('border-rose-500', i === idx && idx === 3);
+                b.classList.toggle('bg-rose-50/70', i === idx && idx === 3);
+                b.classList.toggle('border-slate-200', i !== idx);
+                b.classList.toggle('bg-white', i !== idx);
+            });
+        }
+        document.querySelectorAll('.c3-btn').forEach(b => b.addEventListener('click', () => selectMain3d(parseInt(b.dataset.c3, 10))));
+
+        function drawMain3d() {
+            const { ctx, w, h } = sizeCanvas(main3dCanvas, 460);
+            render3D(ctx, w, h, mainScenes3d[curMain3d], main3dState, {
+                showSurface: document.getElementById('chk3dSurface').checked,
+                showPlane0: document.getElementById('chk3dPlane0').checked,
+                showCurve: document.getElementById('chk3dCurve').checked,
+                showTanPlane: document.getElementById('chk3dTanPlane').checked,
+                showGrad: document.getElementById('chk3dGrad').checked,
+                showTanLine: document.getElementById('chk3dTanLine').checked,
+                steps: 16
+            });
+        }
+
+        function redrawActiveTab() {
+            if (activeTab === 'existence') drawExistence();
+            else if (activeTab === 'derivee') drawTangent();
+            else if (activeTab === 'exemples') drawExample();
+            else if (activeTab === 'exercices') drawAllEx3d();
+            else if (activeTab === 'vue3d') drawMain3d();
+        }
+
+        function animate() {
+            if (activeTab === 'existence') {
+                if (exiProgress < 1) exiProgress += 0.012;
+                drawExistence();
+            } else if (activeTab === 'derivee') {
+                if (tanPlaying) tanAngle += 0.012;
+                drawTangent();
+            } else if (activeTab === 'exemples') {
+                if (exPlaying) exTime += 0.025;
+                drawExample();
+            } else if (activeTab === 'exercices') {
+                exercisesData.forEach(ex => { if (ex.state.autoRot) ex.state.yaw += 0.006; });
+                drawAllEx3d();
+            } else if (activeTab === 'vue3d') {
+                if (main3dState.autoRot) main3dState.yaw += 0.006;
+                drawMain3d();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', redrawActiveTab);
+        window.onload = function () {
+            buildExercises();
+            selectExample(0);
+            selectMain3d(0);
+            renderMath();
+            redrawActiveTab();
+            animate();
+        };
+    </script>
+</body>
+</html>
